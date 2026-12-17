@@ -16,7 +16,8 @@ template: |
     ^#\s*-+\s*>8\s*-+\s*$$ -> End
     ^# -> Next
     ^\s*$$ -> Next
-    ^amend! (?:(?:fixup|squash|amend)! )*(?:[a-z]+(?:\([^)]+\))?!?: )?(?:\[[A-Za-z][A-Za-z0-9]*-[0-9]+\] )?${Subject} -> AmendGap
+    ^Merge (?:remote-tracking )?(?:branch|branches|tag|commit) '.*$$ -> Gap
+    ^amend!(?:(?:fixup|squash|amend)! )*(?:[a-z]+(?:\([^)]+\))?!?: )?(?:\[[A-Za-z][A-Za-z0-9]*-[0-9]+\] )?${Subject} -> AmendGap
     ^(?:(?:fixup|squash|amend)! )*(?:[a-z]+(?:\([^)]+\))?!?: )?(?:\[[A-Za-z][A-Za-z0-9]*-[0-9]+\] )?${Subject} -> Gap
 
   AmendGap

@@ -101,6 +101,17 @@ lint_commit() {
   [[ "${output}" != *'qwzx'* ]]
 }
 
+# Git writes this subject, and the branch name in it isn't prose.
+@test "a merge subject git wrote reports nothing, and the body still reports" {
+  printf '%s\n\n%s\n' \
+    "Merge remote-tracking branch 'origin/feat/qwzx-adjustment-factor' into HEAD" \
+    "${BODY}" >"${MSG}"
+  run lint_commit "${MSG}"
+  [[ "${output}" == *'AgentProse.NegDeduction'* ]]
+  [[ "${output}" != *':1:'* ]]
+  [[ "${output}" != *'qwzx'* ]]
+}
+
 @test "a dotted name in backticks reports nothing in the subject, and a bare one does" {
   printf 'fix: call `config.Load` and config.Load first\n' >"${MSG}"
   run lint_commit "${MSG}"
