@@ -220,8 +220,25 @@ prose::commit_text() {
 
   # A project key takes digits after its first letter, so the leading class
   # can't be letters alone.
-  sed -E '1s/^[a-z]+(\([^)]+\))?!?: //; 1s/^\[[A-Za-z][A-Za-z0-9]*-[0-9]+\] //' \
-    <<<"${message}"
+  awk '
+    function strip(line) {
+      sub(/^[a-z]+(\([^)]+\))?!?: /, "", line)
+      sub(/^\[[A-Za-z][A-Za-z0-9]*-[0-9]+\] /, "", line)
+      return line
+    }
+    NR == 1 {
+      amend = /^amend! /
+      sub(/^((fixup|squash|amend)! )+/, "")
+      print strip($0)
+      next
+    }
+    amend && /[^[:space:]]/ {
+      amend = 0
+      print strip($0)
+      next
+    }
+    { print }
+  ' <<<"${message}"
 }
 
 # Lint a commit message file. $1 is the file, and $2 a cspell configuration

@@ -82,6 +82,25 @@ lint_commit() {
   [[ "${output}" != *'Google.Exclamation'* ]]
 }
 
+# cspell reports the scope's letters when the prefix survives.
+@test "a fixup prefix and the type prefix after it both come off the subject for cspell" {
+  printf 'fixup! feat(qwzx): add clarity, discipline, and rigor\n' >"${MSG}"
+  run lint_commit "${MSG}"
+  [[ "${output}" == *'AgentProse.AbstractTriad'* ]]
+  [[ "${output}" != *'qwzx'* ]]
+}
+
+# `git commit --fixup=amend:` writes the replacement message, subject first,
+# below the amend subject.
+@test "an amend commit's replacement subject loses its type prefix" {
+  printf '%s\n\n%s\n' 'amend! fix: tidy the gate' \
+    'feat(qwzx): add clarity, discipline, and rigor' >"${MSG}"
+  run lint_commit "${MSG}"
+  [[ "${output}" == *':3:17: '*'[AgentProse.AbstractTriad]'* ]]
+  [[ "${output}" != *'Google.Parens'* ]]
+  [[ "${output}" != *'qwzx'* ]]
+}
+
 @test "a dotted name in backticks reports nothing in the subject, and a bare one does" {
   printf 'fix: call `config.Load` and config.Load first\n' >"${MSG}"
   run lint_commit "${MSG}"
