@@ -22,9 +22,10 @@ usage: ${PROG} <file>
        ${PROG} -h
 
 Lint the prose in a commit message with Vale, and with cspell when it's on the
-PATH. Four parts of the file are format rather than prose, and none of them
+PATH. These parts of the file are format rather than prose, and none of them
 reaches the linters: git's comment block, the conventional-commit type prefix,
-a bracketed ticket key, and the trailers.
+a bracketed ticket key, an amend! prefix, the trailers, and a subject git
+copied or wrote, after fixup! or squash! or for a merge.
 
 Where Vale finds no config from the working directory, it uses
 ../vale/.vale.ini, relative to this command, when that file exists. The

@@ -237,13 +237,13 @@ prose::commit_text() {
       sub(/^\[[A-Za-z][A-Za-z0-9]*-[0-9]+\] /, "", line)
       return line
     }
-    NR == 1 && /^Merge (remote-tracking )?(branch|branches|tag|commit) '"'"'/ {
+    NR == 1 && /^(Merge (remote-tracking )?(branch|branches|tag|commit) '"'"'|(fixup|squash)! )/ {
       print ""
       next
     }
     NR == 1 {
       amend = /^amend! /
-      sub(/^((fixup|squash|amend)! )+/, "")
+      sub(/^(amend! )+/, "")
       print strip($0)
       next
     }

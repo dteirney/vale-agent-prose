@@ -58,20 +58,32 @@ lint_commit() {
   [[ "${output}" != *'QWZX'* ]]
 }
 
-# Google.Exclamation reports the prefix when it survives. A rebase pairs a
-# fixup commit with its target by the exact subject, so rewording isn't a fix.
-@test "a fixup prefix comes off the subject, and the column is the file's" {
-  printf 'fixup! feat: add clarity, discipline, and rigor\n' >"${MSG}"
+# A rebase pairs a fixup commit with its target by the exact subject, so
+# rewording isn't a fix.
+@test "a fixup subject reports nothing, and the body still reports" {
+  printf '%s\n\n%s\n' 'fixup! feat(qwzx): add clarity, discipline, and rigor' \
+    "${BODY}" >"${MSG}"
   run lint_commit "${MSG}"
-  [[ "${output}" == *':1:18: '*'[AgentProse.AbstractTriad]'* ]]
-  [[ "${output}" != *'Google.Exclamation'* ]]
+  [[ "${output}" == *'AgentProse.NegDeduction'* ]]
+  [[ "${output}" != *':1:'* ]]
+  [[ "${output}" != *'qwzx'* ]]
 }
 
-@test "stacked fixup and squash prefixes all come off the subject" {
-  printf 'fixup! squash! feat: add clarity, discipline, and rigor\n' >"${MSG}"
+@test "a squash subject reports nothing, and the body still reports" {
+  printf '%s\n\n%s\n' 'squash! feat(qwzx): add clarity, discipline, and rigor' \
+    "${BODY}" >"${MSG}"
   run lint_commit "${MSG}"
-  [[ "${output}" == *'AgentProse.AbstractTriad'* ]]
-  [[ "${output}" != *'Google.Exclamation'* ]]
+  [[ "${output}" == *'AgentProse.NegDeduction'* ]]
+  [[ "${output}" != *':1:'* ]]
+  [[ "${output}" != *'qwzx'* ]]
+}
+
+@test "an amend subject loses its type prefix" {
+  printf 'amend! feat(qwzx): add clarity, discipline, and rigor\n' >"${MSG}"
+  run lint_commit "${MSG}"
+  [[ "${output}" == *':1:24: '*'[AgentProse.AbstractTriad]'* ]]
+  [[ "${output}" != *'Google.Parens'* ]]
+  [[ "${output}" != *'qwzx'* ]]
 }
 
 # An amend commit's message replaces the original's, so its body still lints.
@@ -80,14 +92,6 @@ lint_commit() {
   run lint_commit "${MSG}"
   [[ "${output}" == *'AgentProse.NegDeduction'* ]]
   [[ "${output}" != *'Google.Exclamation'* ]]
-}
-
-# cspell reports the scope's letters when the prefix survives.
-@test "a fixup prefix and the type prefix after it both come off the subject for cspell" {
-  printf 'fixup! feat(qwzx): add clarity, discipline, and rigor\n' >"${MSG}"
-  run lint_commit "${MSG}"
-  [[ "${output}" == *'AgentProse.AbstractTriad'* ]]
-  [[ "${output}" != *'qwzx'* ]]
 }
 
 # `git commit --fixup=amend:` writes the replacement message, subject first,
