@@ -457,3 +457,8 @@ write_probe() {
   run lint "${line}"
   [[ "${output}" == *'AiTells.FilePath'* ]]
 }
+
+@test "a product name with cloud in it reports no word swap" {
+  run lint 'Run the map checks in a Cloud Build job after each map build.'
+  [[ "${output}" != *'Google.WordList'* ]]
+}
