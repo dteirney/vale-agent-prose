@@ -438,3 +438,22 @@ write_probe() {
   run lint "It isn't a problem, because the gate doesn't read it."
   [[ "${output}" != *'STE.'* ]]
 }
+
+@test "a name after a colon reports nothing" {
+  run lint 'Invoke the outcome skill with: David wants the hook to stop.'
+  [[ "${output}" != *'Google.Colons'* ]]
+}
+
+# An agent instruction file names the paths an agent must open.
+@test "a bare path reports nothing in an agent file, and still does in other markdown" {
+  local line='Read .scratch/false-flags/domain-facts.md before you edit the config.'
+  mkdir -p "${CONSUMER}/.claude"
+  for file in CLAUDE.md AGENTS.md .claude/brief.md; do
+    printf '%s\n' "${line}" >"${CONSUMER}/${file}"
+    run vale --no-global --config="${CONSUMER}/.vale.ini" --output=line \
+      "${CONSUMER}/${file}"
+    [[ "${output}" != *'AiTells.FilePath'* ]]
+  done
+  run lint "${line}"
+  [[ "${output}" == *'AiTells.FilePath'* ]]
+}
