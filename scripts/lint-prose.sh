@@ -163,12 +163,8 @@ main() {
     */.git/* | */node_modules/* | */dist/* | */.moon/cache/*) exit 0 ;;
   esac
 
-  # cspell has no user-level config, so without -c the word list there reaches
-  # only files under the config directory itself. -c adds it without
-  # displacing a repository's own cspell.json: the search for that one still
-  # runs, and only --no-config-search would stop it.
-  local cspell_config="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/cspell.json"
-  [[ -f "${cspell_config}" ]] || cspell_config=''
+  local cspell_config
+  cspell_config="$(prose::claude_cspell_config)"
 
   local default_config=''
   if [[ -n "${CLAUDE_PLUGIN_DATA:-}" ]]; then

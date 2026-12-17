@@ -81,9 +81,12 @@ main() {
 
   # Both linters exit non-zero on an alert, so neither status separates a
   # report from a failure. The alerts themselves are the signal.
+  local cspell_config
+  cspell_config="$(prose::claude_cspell_config)"
+
   local alerts
   # shellcheck disable=SC2310  # the failure is handled on the same line
-  alerts="$(prose::lint_commit "$1" '')" \
+  alerts="$(prose::lint_commit "$1" "${cspell_config}")" \
     || die "${EX_SOFTWARE}" 'cannot strip the comment block or the trailers'
 
   [[ -n "${alerts}" ]] || return 0

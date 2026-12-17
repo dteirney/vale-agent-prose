@@ -197,6 +197,17 @@ prose::lint_files() {
   prose::cspell '' "$@"
 }
 
+# Print the cspell.json in Claude's config directory, or nothing where there's
+# none. cspell has no user-level config, so without -c the word list there
+# reaches only files under the config directory itself. -c adds it without
+# displacing a repository's own cspell.json: the search for that one still
+# runs, and only --no-config-search would stop it.
+prose::claude_cspell_config() {
+  local config="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/cspell.json"
+  [[ -f "${config}" ]] || return 0
+  printf '%s\n' "${config}"
+}
+
 # Print the prose in a commit message file, and nothing else. Vale's View does
 # this for Vale, and cspell has no View, so this is what cspell gets.
 # shellcheck disable=SC2312  # every caller sets pipefail

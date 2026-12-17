@@ -112,6 +112,17 @@ lint_commit() {
   [[ "${output}" != *'qwzx'* ]]
 }
 
+# cspell:ignore zxqw
+@test "a word in the claude config's cspell list reports nothing, and an unlisted one does" {
+  local config_dir="${CONSUMER}/claude-config"
+  mkdir -p "${config_dir}"
+  printf '{"version": "0.2", "words": ["qwzx"]}\n' >"${config_dir}/cspell.json"
+  printf 'fix: tidy the qwzx and zxqw gate\n' >"${MSG}"
+  CLAUDE_CONFIG_DIR="${config_dir}" run lint_commit "${MSG}"
+  [[ "${output}" != *'(qwzx)'* ]]
+  [[ "${output}" == *'(zxqw)'* ]]
+}
+
 @test "a dotted name in backticks reports nothing in the subject, and a bare one does" {
   printf 'fix: call `config.Load` and config.Load first\n' >"${MSG}"
   run lint_commit "${MSG}"
