@@ -462,3 +462,14 @@ write_probe() {
   run lint 'Run the map checks in a Cloud Build job after each map build.'
   [[ "${output}" != *'Google.WordList'* ]]
 }
+
+@test "an acronym defined in lowercase words reports nothing" {
+  run lint 'Split the fuel adjustment factor (FAF) on a partial credit, and keep FAF apart.'
+  [[ "${output}" != *'Acronyms'* ]]
+}
+
+@test "an undefined acronym still reports once" {
+  run lint 'Configure the DNS record before the zone.'
+  [[ "${output}" == *'AgentProse.Acronyms'* ]]
+  [[ "$(grep -c 'Acronyms' <<<"${output}")" -eq 1 ]]
+}
