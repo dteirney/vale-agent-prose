@@ -473,3 +473,9 @@ write_probe() {
   [[ "${output}" == *'AgentProse.Acronyms'* ]]
   [[ "$(grep -c 'Acronyms' <<<"${output}")" -eq 1 ]]
 }
+
+# cspell:ignore colour
+@test "a british spelling reports nothing" {
+  run lint 'Set the colour before the gate runs.'
+  [[ "${output}" != *'Google.Spelling'* ]]
+}
