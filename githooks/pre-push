@@ -9,4 +9,8 @@ set -euo pipefail
 IFS=$'\n\t'
 
 root="$(git rev-parse --show-toplevel)"
+# Left set, GIT_DIR sends every test's git command into this repository.
+repository_vars_text="$(git rev-parse --local-env-vars)"
+mapfile -t repository_vars <<<"${repository_vars_text}"
+unset "${repository_vars[@]}"
 exec "${root}/tools/check"
